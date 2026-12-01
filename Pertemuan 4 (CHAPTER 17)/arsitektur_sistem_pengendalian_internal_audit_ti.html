@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Arsitektur Sistem Pengendalian Internal & Audit TI</title>
+ 
+ <!-- Font Setup: Libre Caslon Text & Inter -->
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+ 
+ <!-- Lucide Icons -->
+ <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+ <style>
+ :root {
+ color-scheme: light;
+ --background: #f7f4ec;
+ --surface-container-low: #fffdf8;
+ --surface-container: #ece5d4;
+ --surface-container-high: #e3dac4;
+ --on-surface: #1c1f26;
+ --on-surface-variant: #4f5360;
+ --outline: #b08d57;
+ --outline-variant: #d9cfb8;
+ --primary: #14213d;
+ --on-primary: #f7f4ec;
+ --primary-container: #e3e6ee;
+ --on-primary-container: #14213d;
+ --secondary: #2d5a4a;
+ --tertiary: #8a6a35;
+ --error: #9b2c2c;
+
+ --font-headline: 'Libre Caslon Text', Georgia, serif;
+ --font-body: 'Inter', -apple-system, sans-serif;
+ --font-label: 'Inter', -apple-system, sans-serif;
+
+ --rounded: 0.25rem;
+ --brass-rule: 2px solid var(--outline);
+ --hairline: 1px solid var(--outline-variant);
+ --leaf-underline: 0 1px 0 var(--outline-variant);
+
+ --space-xs: 0.25rem;
+ --space-sm: 0.5rem;
+ --space-md: 1rem;
+ --space-lg: 1.5rem;
+ --space-xl: 2.5rem;
+ }
+
+ *, *::before, *::after { box-sizing: border-box; }
+ body {
+ margin: 0; padding: 0;
+ background-color: var(--background);
+ color: var(--on-surface);
+ font-family: var(--font-body);
+ line-height: 1.6;
+ }
+
+ /* Title Band */
+ .title-band {
+ background: var(--primary);
+ color: var(--on-primary);
+ padding: var(--space-xl) var(--space-lg) var(--space-lg);
+ border-bottom: 3px solid var(--outline);
+ }
+ .title-band-inner { max-width: 1240px; margin: 0 auto; }
+ .kicker {
+ font-family: var(--font-label); font-size: 0.75rem;
+ letter-spacing: 0.08em; text-transform: uppercase;
+ color: var(--outline); font-weight: 600;
+ margin-bottom: var(--space-xs); display: flex; align-items: center; gap: var(--space-xs);
+ }
+ .title-band h1 {
+ font-family: var(--font-headline); font-size: 2rem;
+ font-weight: 400; margin: 0 0 var(--space-xs); color: var(--on-primary);
+ }
+ .title-band p { color: #d9cfb8; max-width: 800px; }
+
+ /* Container */
+ .page-container {
+ max-width: 1240px; margin: 0 auto; padding: var(--space-lg); display: grid; gap: var(--space-xl);
+ }
+
+ /* Navigation */
+ .nav-tabs {
+ display: flex; flex-wrap: wrap; gap: var(--space-xs);
+ border-bottom: var(--brass-rule); padding-bottom: var(--space-xs);
+ }
+ .nav-tab-btn {
+ font-family: var(--font-label); font-size: 0.8rem; font-weight: 600;
+ letter-spacing: 0.05em; text-transform: uppercase;
+ padding: var(--space-sm) var(--space-md);
+ background: transparent; border: 1px solid transparent;
+ color: var(--on-surface-variant); cursor: pointer;
+ display: inline-flex; align-items: center; gap: var(--space-xs);
+ border-radius: var(--rounded); transition: all 0.2s;
+ }
+ .nav-tab-btn:hover { background-color: var(--surface-container); color: var(--on-surface); }
+ .nav-tab-btn.active {
+ background-color: var(--surface-container-low); color: var(--primary);
+ border: 1px solid var(--outline-variant); border-top: var(--brass-rule);
+ box-shadow: 0 2px 0 var(--surface-container-low);
+ }
+
+ /* Cards */
+ .figure-card {
+ background: var(--surface-container-low); border-top: var(--brass-rule);
+ box-shadow: var(--leaf-underline); border-radius: var(--rounded);
+ padding: var(--space-md) var(--space-lg);
+ border-left: var(--hairline); border-right: var(--hairline); border-bottom: var(--hairline);
+ }
+ .figure-label {
+ font-family: var(--font-label); font-size: 0.75rem; font-weight: 600;
+ text-transform: uppercase; letter-spacing: 0.06em;
+ color: var(--on-surface-variant); display: flex; align-items: center; justify-content: space-between;
+ margin-bottom: var(--space-xs); border-bottom: var(--hairline); padding-bottom: 4px;
+ }
+
+ /* Grids */
+ .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-lg); }
+ .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); }
+ .grid-sidebar { display: grid; grid-template-columns: 340px 1fr; gap: var(--space-lg); }
+
+ /* Controls */
+ .control-group { margin-bottom: var(--space-md); display: flex; flex-direction: column; gap: 4px;}
+ .control-group label { font-family: var(--font-label); font-size: 0.8rem; font-weight: 600; text-transform: uppercase;}
+ select, input { 
+ padding: 8px; border: 1px solid var(--outline-variant); border-radius: var(--rounded); 
+ background: var(--background); font-family: var(--font-body);
+ }
+ .btn {
+ background: var(--primary); color: var(--on-primary); border: none; padding: 10px 16px;
+ border-radius: var(--rounded); cursor: pointer; font-weight: 600; text-transform: uppercase;
+ display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.8rem;
+ }
+ .btn:hover { background: #0b1325; }
+
+ /* Tab panes */
+ .tab-pane { display: none; animation: fadeIn 0.3s ease; }
+ .tab-pane.active { display: block; }
+ @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+ /* Specific Diagrams (COSO, IT) */
+ .coso-block {
+ background: var(--surface-container); padding: var(--space-md); text-align: center;
+ border: 2px solid var(--outline); border-radius: var(--rounded);
+ cursor: pointer; transition: 0.2s; font-weight: 600; color: var(--primary);
+ }
+ .coso-block:hover, .coso-block.active {
+ background: var(--primary); color: var(--on-primary);
+ }
+
+ .badge {
+ display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+ }
+ .badge-primary { background: var(--primary-container); color: var(--primary); border: 1px solid var(--primary); }
+ .badge-success { background: #dcfce7; color: #166534; border: 1px solid #166534; }
+ .badge-danger { background: #fee2e2; color: #991b1b; border: 1px solid #991b1b; }
+
+ /* Stepper */
+ .step-item {
+ padding: var(--space-sm); margin-bottom: var(--space-xs); border-left: 3px solid var(--outline-variant);
+ cursor: pointer; background: var(--background); transition: 0.2s;
+ }
+ .step-item:hover { background: var(--primary-container); border-left-color: var(--primary); }
+ .step-item.active { border-left: 4px solid var(--outline); background: var(--surface-container-high); font-weight: 600; }
+ 
+ </style>
+</head>
+<body>
+
+ <header class="title-band">
+ <div class="title-band-inner">
+ <div class="kicker">
+ <i data-lucide="shield-check" style="width: 16px; height: 16px;"></i>
+ Kerangka Kerja Audit & Pengendalian Internal
+ </div>
+ <h1>Arsitektur Pengendalian Internal & Audit TI</h1>
+ <p>Platform interaktif untuk memvisualisasikan model COSO, hierarki Kontrol TI (General & Application), Segregasi Tugas, dan menyimulasikan proses penilaian Risiko Kontrol beserta metodologi Pengujian Audit (Test Data & Parallel Simulation).</p>
+ </div>
+ </header>
+
+ <main class="page-container">
+ 
+ <!-- Tab Navigation -->
+ <nav class="nav-tabs">
+ <button class="nav-tab-btn active" onclick="switchTab('tab-coso')" id="btn-tab-coso">
+ <i data-lucide="box"></i> 1. Arsitektur COSO
+ </button>
+ <button class="nav-tab-btn" onclick="switchTab('tab-it-controls')" id="btn-tab-it-controls">
+ <i data-lucide="server"></i> 2. Kontrol TI & Segregasi
+ </button>
+ <button class="nav-tab-btn" onclick="switchTab('tab-audit-flow')" id="btn-tab-audit-flow">
+ <i data-lucide="git-merge"></i> 3. Alur Audit 4 Langkah
+ </button>
+ <button class="nav-tab-btn" onclick="switchTab('tab-simulator')" id="btn-tab-simulator">
+ <i data-lucide="calculator"></i> 4. Simulator Penilaian Risiko
+ </button>
+ <button class="nav-tab-btn" onclick="switchTab('tab-testing')" id="btn-tab-testing">
+ <i data-lucide="terminal"></i> 5. Simulasi Uji IT (Test Data)
+ </button>
+ </nav>
+
+ <!-- TAB 1: COSO -->
+ <section id="tab-coso" class="tab-pane active">
+ <div class="grid-sidebar">
+ <div>
+ <h2 style="font-family: var(--font-headline); color: var(--primary);">Komponen Pengendalian Internal COSO</h2>
+ <p>Kerangka kerja COSO menetapkan 5 komponen yang harus ada dan berfungsi agar pengendalian internal efektif. Klik pada setiap blok untuk melihat detail prinsip-prinsipnya.</p>
+ 
+ <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 20px;">
+ <div class="coso-block active" id="coso-1" onclick="showCoso(1)">Control Environment (Lingkungan Pengendalian)</div>
+ <div class="coso-block" id="coso-2" onclick="showCoso(2)">Risk Assessment (Penilaian Risiko)</div>
+ <div class="coso-block" id="coso-3" onclick="showCoso(3)">Control Activities (Aktivitas Pengendalian)</div>
+ <div class="coso-block" id="coso-4" onclick="showCoso(4)">Information & Communication</div>
+ <div class="coso-block" id="coso-5" onclick="showCoso(5)">Monitoring Activities (Pemantauan)</div>
+ </div>
+ </div>
+
+ <div class="figure-card" style="display: flex; flex-direction: column;">
+ <div class="figure-label"><span id="coso-title">Control Environment</span> <span class="badge badge-primary">Pondasi Sistem</span></div>
+ <div id="coso-desc" style="margin-top: 10px; font-size: 0.95rem;">
+ <strong>Deskripsi:</strong><br>
+ Tindakan, kebijakan, dan prosedur yang mencerminkan sikap manajemen puncak, direktur, dan pemilik entitas mengenai pengendalian internal.
+ <br><br>
+ <strong>Prinsip Utama:</strong>
+ <ul style="padding-left: 20px; color: var(--on-surface-variant);">
+ <li>Komitmen terhadap integritas dan nilai etika.</li>
+ <li>Independensi dewan direksi dan pengawasan.</li>
+ <li>Struktur organisasi, garis pelaporan, dan otoritas.</li>
+ <li>Komitmen terhadap kompetensi karyawan.</li>
+ <li>Akuntabilitas dalam pengendalian internal.</li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- TAB 2: IT Controls & Segregation -->
+ <section id="tab-it-controls" class="tab-pane">
+ <div class="grid-2">
+ <div class="figure-card">
+ <div class="figure-label">Hubungan General & Application Controls</div>
+ <div style="position: relative; padding: 20px; background: #e3e6ee; border-radius: 8px; border: 2px solid var(--primary); text-align: center; margin-top: 10px;">
+ <h4 style="margin: 0 0 15px; color: var(--primary);">GENERAL CONTROLS (Payung Utama)</h4>
+ <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 20px;">
+ <span class="badge badge-success">Access Mgmt</span>
+ <span class="badge badge-success">System Change</span>
+ <span class="badge badge-success">IT Operations</span>
+ </div>
+ <div style="border-top: 2px dashed var(--primary); padding-top: 15px;">
+ <h5 style="margin: 0 0 10px;">APPLICATION CONTROLS</h5>
+ <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+ <div style="background: white; padding: 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--outline);">Input<br>(Cek Format)</div>
+ <div style="background: white; padding: 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--outline);">Processing<br>(Validasi Logika)</div>
+ <div style="background: white; padding: 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--outline);">Output<br>(Review Hasil)</div>
+ </div>
+ </div>
+ </div>
+ <p style="font-size: 0.85rem; margin-top: 10px; color: var(--on-surface-variant);">
+ Jika General Controls (seperti keamanan password atau manajemen perubahan sistem) lemah, auditor umumnya tidak dapat mengandalkan Application Controls (otomatisasi) meskipun telah diprogram dengan benar.
+ </p>
+ </div>
+
+ <div class="figure-card">
+ <div class="figure-label">Segregasi Tugas IT (Pemisahan Wewenang)</div>
+ <div style="margin-top: 10px;">
+ <div style="background: var(--primary); color: white; padding: 8px; text-align: center; border-radius: 4px; font-weight: bold; margin-bottom: 10px;">CIO / IT Manager</div>
+ <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+ <div style="border: 1px solid var(--outline); border-radius: 4px; padding: 8px; text-align: center; background: var(--surface-container-low);">
+ <strong>Systems Development</strong><br>
+ <span style="font-size: 0.75rem; color: var(--on-surface-variant);">System Analysts & Programmers</span>
+ </div>
+ <div style="border: 1px solid var(--outline); border-radius: 4px; padding: 8px; text-align: center; background: var(--surface-container-low);">
+ <strong>Operations</strong><br>
+ <span style="font-size: 0.75rem; color: var(--on-surface-variant);">Computer & Network Operators</span>
+ </div>
+ <div style="border: 1px solid var(--outline); border-radius: 4px; padding: 8px; text-align: center; background: var(--surface-container-low);">
+ <strong>Data Control</strong><br>
+ <span style="font-size: 0.75rem; color: var(--on-surface-variant);">Input/Output Control & DB Admin</span>
+ </div>
+ <div style="border: 1px solid var(--outline); border-radius: 4px; padding: 8px; text-align: center; background: var(--surface-container-low);">
+ <strong>Security</strong><br>
+ <span style="font-size: 0.75rem; color: var(--on-surface-variant);">Security Administrator</span>
+ </div>
+ </div>
+ <p style="font-size: 0.8rem; margin-top: 15px; border-left: 3px solid var(--error); padding-left: 10px;">
+ <strong>Prinsip Kritis:</strong> Programmer tidak boleh memiliki akses untuk mengoperasikan sistem produksi atau memodifikasi database (live data).
+ </p>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- TAB 3: Audit Flow -->
+ <section id="tab-audit-flow" class="tab-pane">
+ <div class="grid-sidebar">
+ <div class="figure-card" style="padding: 0;">
+ <div style="padding: var(--space-md); border-bottom: var(--hairline); background: var(--surface-container-high); font-weight: bold;">Tahapan Evaluasi Audit</div>
+ <div class="step-item active" id="step-1" onclick="showStep(1)">Langkah 1: Pahami Desain & Implementasi</div>
+ <div class="step-item" id="step-2" onclick="showStep(2)">Langkah 2: Nilai Risiko Kontrol (Control Risk)</div>
+ <div class="step-item" id="step-3" onclick="showStep(3)">Langkah 3: Desain & Eksekusi Test of Controls</div>
+ <div class="step-item" id="step-4" onclick="showStep(4)">Langkah 4: Desain Substantive Tests</div>
+ </div>
+
+ <div class="figure-card">
+ <div class="figure-label"><span id="step-title">Langkah 1: Pemahaman Sistem (Desain & Implementasi)</span></div>
+ <div id="step-desc" style="margin-top: 15px;">
+ Auditor menggunakan teknik seperti Wawancara, Inspeksi Dokumen (Flowchart, Narasi, Kuesioner), dan Observasi untuk memahami bagaimana kontrol klien dirancang. <br><br>
+ Untuk memverifikasi implementasi, auditor sering melakukan <strong>Walkthrough</strong>: menelusuri satu transaksi dari hulu ke hilir menggunakan dokumen riil klien untuk memastikan kontrol benar-benar dijalankan.
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- TAB 4: Simulator Penilaian Risiko -->
+ <section id="tab-simulator" class="tab-pane">
+ <div class="grid-sidebar">
+ <div class="figure-card">
+ <div class="figure-label">Parameter Lingkungan Klien</div>
+ 
+ <div class="control-group">
+ <label>Lingkungan Pengendalian (COSO)</label>
+ <select id="sim-env" onchange="calculateRisk()">
+ <option value="strong">Kuat (Manajemen Berintegritas)</option>
+ <option value="weak">Lemah (Sikap Mengabaikan)</option>
+ </select>
+ </div>
+
+ <div class="control-group">
+ <label>General Controls IT</label>
+ <select id="sim-itg" onchange="calculateRisk()">
+ <option value="effective">Efektif (Segregasi Baik, Akses Aman)</option>
+ <option value="ineffective">Tidak Efektif (Akses Terbuka, Tanpa Backup)</option>
+ </select>
+ </div>
+
+ <div class="control-group">
+ <label>Application Controls (Otomatis)</label>
+ <select id="sim-ita" onchange="calculateRisk()">
+ <option value="good">Terdapat Validasi & Deteksi Error</option>
+ <option value="bad">Minim Validasi, Sering Bypass</option>
+ </select>
+ </div>
+ </div>
+
+ <div class="figure-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+ <div class="figure-label" style="width: 100%;">Hasil Evaluasi Auditor (Control Risk Matrix)</div>
+ 
+ <div style="margin: 20px 0;">
+ <span style="font-size: 1rem; color: var(--on-surface-variant);">Assessed Control Risk (CR):</span><br>
+ <span id="out-cr" style="font-size: 2.5rem; font-family: var(--font-headline); color: var(--secondary); font-weight: bold;">LOW</span>
+ </div>
+
+ <div style="background: var(--surface-container); padding: 15px; border-radius: 8px; width: 100%; text-align: left;">
+ <strong>Implikasi Strategi Audit (Detection Risk & Pengujian):</strong>
+ <p id="out-strategy" style="margin: 5px 0 0; font-size: 0.9rem;">Auditor dapat mengandalkan kontrol (Rely on Controls). Lakukan pengujian kontrol (Test of Controls) yang ekstensif, dan kurangi jumlah pengujian substantif rinci.</p>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- TAB 5: Simulasi Uji IT -->
+ <section id="tab-testing" class="tab-pane">
+ <div class="grid-2">
+ <div class="figure-card">
+ <div class="figure-label">Metodologi Pengujian TI</div>
+ <p style="font-size: 0.85rem; margin-top:0;">Ketika jejak audit sepenuhnya berbentuk elektronik, auditor menggunakan 3 pendekatan utama:</p>
+ 
+ <div style="border: 1px solid var(--outline); padding: 10px; border-radius: 4px; margin-bottom: 10px; background: #f0fdf4;">
+ <strong>1. Test Data Approach</strong><br>
+ <span style="font-size: 0.8rem;">Auditor memasukkan data uji (valid & invalid) ke sistem klien untuk melihat apakah kontrol aplikasi menolak data invalid. (Contoh interaktif di sebelah kanan).</span>
+ </div>
+ <div style="border: 1px solid var(--outline); padding: 10px; border-radius: 4px; margin-bottom: 10px;">
+ <strong>2. Parallel Simulation</strong><br>
+ <span style="font-size: 0.8rem;">Auditor menggunakan software audit (GAS) untuk memproses ulang data riil klien dan membandingkan hasilnya dengan output sistem klien.</span>
+ </div>
+ <div style="border: 1px solid var(--outline); padding: 10px; border-radius: 4px;">
+ <strong>3. Embedded Audit Module</strong><br>
+ <span style="font-size: 0.8rem;">Modul auditor ditanam di sistem klien untuk terus-menerus mencegat dan mencatat transaksi tak wajar secara real-time.</span>
+ </div>
+ </div>
+
+ <div class="figure-card">
+ <div class="figure-label">Simulator "Test Data Approach"</div>
+ <p style="font-size: 0.85rem; margin-top:0;"><strong>Skenario:</strong> Kontrol Aplikasi klien menolak pesanan jika melebihi batas kredit (Limit: Rp 10.000.000).</p>
+ 
+ <div class="control-group">
+ <label>Masukkan Data Uji (Nilai Pesanan dalam Rupiah)</label>
+ <input type="number" id="test-data-input" value="12000000">
+ </div>
+ <button class="btn" onclick="runTestData()">
+ <i data-lucide="play" style="width:16px;height:16px;"></i> Jalankan Melalui Sistem
+ </button>
+
+ <div id="test-data-result" style="margin-top: 20px; padding: 15px; border-radius: 4px; display: none;">
+ <strong id="test-data-status"></strong>
+ <p id="test-data-msg" style="margin: 5px 0 0; font-size: 0.85rem;"></p>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ </main>
+
+ <script>
+ // Inisialisasi ikon Lucide
+ lucide.createIcons();
+
+ // Navigasi Tab
+ function switchTab(tabId) {
+ document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+ document.querySelectorAll('.nav-tab-btn').forEach(el => el.classList.remove('active'));
+ 
+ document.getElementById(tabId).classList.add('active');
+ document.getElementById('btn-' + tabId).classList.add('active');
+ }
+
+ // COSO Data
+ const cosoData = {
+ 1: { title: "Control Environment", badge: "Pondasi Sistem", desc: "Tindakan, kebijakan, dan prosedur yang mencerminkan sikap manajemen puncak.<br><br><strong>Prinsip Utama:</strong><ul><li>Integritas dan nilai etika</li><li>Pengawasan independen oleh dewan</li><li>Struktur dan wewenang organisasi</li><li>Komitmen pada kompetensi</li><li>Akuntabilitas</li></ul>" },
+ 2: { title: "Risk Assessment", badge: "Identifikasi Ancaman", desc: "Proses identifikasi dan analisis manajemen atas risiko yang relevan terhadap penyusunan laporan keuangan.<br><br><strong>Prinsip Utama:</strong><ul><li>Menetapkan sasaran yang jelas</li><li>Identifikasi dan analisis risiko</li><li>Menilai risiko kecurangan (fraud)</li><li>Mengidentifikasi dan menganalisis perubahan signifikan</li></ul>" },
+ 3: { title: "Control Activities", badge: "Kebijakan & Prosedur", desc: "Kebijakan/prosedur yang memastikan arahan manajemen dilaksanakan.<br><br><strong>Tipe Aktivitas:</strong><ul><li>Segregasi tugas (Pemisahan Wewenang)</li><li>Otorisasi transaksi</li><li>Dokumen dan catatan yang memadai</li><li>Kontrol fisik atas aset</li><li>Pemeriksaan independen atas kinerja</li></ul>" },
+ 4: { title: "Information & Communication", badge: "Aliran Data", desc: "Sistem untuk memulai, mencatat, memproses, dan melaporkan transaksi serta menjaga akuntabilitas aset.<br><br><strong>Prinsip Utama:</strong><ul><li>Gunakan informasi yang relevan dan berkualitas</li><li>Komunikasi internal yang efektif</li><li>Komunikasi eksternal yang memadai</li></ul>" },
+ 5: { title: "Monitoring", badge: "Evaluasi Berkelanjutan", desc: "Penilaian berkala untuk memastikan kontrol beroperasi sebagaimana mestinya dan dimodifikasi jika perlu.<br><br><strong>Prinsip Utama:</strong><ul><li>Lakukan evaluasi berkelanjutan atau terpisah</li><li>Evaluasi dan komunikasikan defisiensi secara tepat waktu</li></ul>" }
+ };
+
+ function showCoso(id) {
+ document.querySelectorAll('.coso-block').forEach(el => el.classList.remove('active'));
+ document.getElementById('coso-' + id).classList.add('active');
+ 
+ document.getElementById('coso-title').innerHTML = cosoData[id].title + ' <span class="badge badge-primary">' + cosoData[id].badge + '</span>';
+ document.getElementById('coso-desc').innerHTML = cosoData[id].desc;
+ }
+
+ // Audit Steps Data
+ const stepsData = {
+ 1: { title: "Langkah 1: Pahami Desain & Implementasi", desc: "Auditor menggunakan Narasi, Flowchart, dan Kuesioner untuk memahami sistem. Lakukan <strong>Walkthrough</strong> untuk memastikan kontrol benar-benar diterapkan." },
+ 2: { title: "Langkah 2: Nilai Risiko Kontrol (Control Risk)", desc: "Auditor mengevaluasi apakah kontrol yang dirancang dapat mencegah/mendeteksi salah saji material. Menggunakan <em>Control Risk Matrix</em> untuk menghubungkan kontrol dengan tujuan audit." },
+ 3: { title: "Langkah 3: Desain & Eksekusi Test of Controls", desc: "Jika auditor memutuskan untuk mengandalkan kontrol (Assessed Control Risk < Maximum), maka prosedur pengujian (Inquiry, Inspection, Observation, Reperformance) harus dijalankan." },
+ 4: { title: "Langkah 4: Desain Substantive Tests", desc: "Berdasarkan evaluasi risiko, auditor merancang pengujian analitik substantif dan pengujian rincian saldo. Jika kontrol kuat, pengujian substantif dapat dikurangi (lebih efisien)." }
+ };
+
+ function showStep(id) {
+ document.querySelectorAll('.step-item').forEach(el => el.classList.remove('active'));
+ document.getElementById('step-' + id).classList.add('active');
+ document.getElementById('step-title').innerText = stepsData[id].title;
+ document.getElementById('step-desc').innerHTML = stepsData[id].desc;
+ }
+
+ // Simulator Penilaian Risiko
+ function calculateRisk() {
+ const env = document.getElementById('sim-env').value;
+ const itg = document.getElementById('sim-itg').value;
+ const ita = document.getElementById('sim-ita').value;
+
+ const outCR = document.getElementById('out-cr');
+ const outStr = document.getElementById('out-strategy');
+
+ if (env === 'weak' || itg === 'ineffective') {
+ outCR.innerText = "MAXIMUM";
+ outCR.style.color = "var(--error)";
+ outStr.innerHTML = "Karena fondasi lingkungan (COSO) atau General Controls IT buruk, auditor <strong>tidak dapat</strong> mengandalkan sistem (No Reliance). Auditor tidak akan melakukan Test of Controls dan harus melakukan <strong>Pengujian Substantif 100% / Ekstensif</strong>.";
+ } else if (ita === 'bad') {
+ outCR.innerText = "HIGH";
+ outCR.style.color = "#c2410c";
+ outStr.innerHTML = "General control baik, namun kontrol aplikasi spesifik (input/processing) buruk. Risiko tinggi pada siklus transaksi ini. Dibutuhkan pengujian substantif yang besar pada area tersebut.";
+ } else {
+ outCR.innerText = "LOW";
+ outCR.style.color = "var(--secondary)";
+ outStr.innerHTML = "Sistem kontrol secara keseluruhan efektif. Auditor dapat mengandalkan kontrol (Rely on Controls). Lakukan pengujian kontrol (Test of Controls), sehingga pengujian substantif rincian saldo dapat <strong>dikurangi signifikan</strong>.";
+ }
+ }
+
+ // Simulator Test Data
+ function runTestData() {
+ const val = parseInt(document.getElementById('test-data-input').value);
+ const res = document.getElementById('test-data-result');
+ const status = document.getElementById('test-data-status');
+ const msg = document.getElementById('test-data-msg');
+
+ res.style.display = 'block';
+
+ if (val > 10000000) {
+ res.style.background = '#fee2e2';
+ res.style.border = '1px solid var(--error)';
+ status.innerText = "DITOLAK OLEH SISTEM (BERHASIL)";
+ status.style.color = 'var(--error)';
+ msg.innerText = "Test Data melampaui limit kredit (Rp 10.000.000) dan sistem aplikasi klien memblokir transaksi ini. Kesimpulan Auditor: Kontrol otomatis berfungsi dengan baik.";
+ } else if (val <= 10000000 && val > 0) {
+ res.style.background = '#dcfce7';
+ res.style.border = '1px solid #166534';
+ status.innerText = "DITERIMA OLEH SISTEM (BERHASIL)";
+ status.style.color = '#166534';
+ msg.innerText = "Test Data valid (di bawah limit kredit) dan berhasil diproses oleh sistem klien. Kesimpulan Auditor: Sistem memproses pesanan sah secara normal.";
+ } else {
+ res.style.background = '#fef9c3';
+ res.style.border = '1px solid #ca8a04';
+ status.innerText = "INPUT TIDAK VALID";
+ status.style.color = '#ca8a04';
+ msg.innerText = "Masukkan angka yang valid.";
+ }
+ }
+ </script>
+</body>
+</html>
